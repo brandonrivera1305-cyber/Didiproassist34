@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>DiDi Profit Assistant — Simulador</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#19263a;--line:#26364d;--text:#edf3fb;--muted:#9fb0c5;--green:#35d39a;--blue:#6ea8fe;--orange:#ffbd69;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1220,#101a2a);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:22px 18px 16px;position:sticky;top:0;background:#0d1726ee;backdrop-filter:blur(12px);z-index:3;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#35d39a,#3989e8);display:grid;place-items:center;color:#071321;font-weight:900;font-size:20px}
+h1{font-size:19px;margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:12px}
+main{max-width:760px;margin:auto;padding:15px 14px 95px}.notice{background:#182b40;border:1px solid #2c4a66;color:#c9e2ff;padding:11px 13px;border-radius:13px;font-size:12px;line-height:1.45;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px}.metric small,.muted{color:var(--muted)}.metric small{font-size:12px}.metric strong{display:block;font-size:25px;margin-top:5px;letter-spacing:-.5px}.green{color:var(--green)}.blue{color:var(--blue)}.orange{color:var(--orange)}
+h2{font-size:16px;margin:0 0 12px}h3{font-size:13px;margin:0 0 8px;color:#cbd8e8}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#0d1726f5;border-top:1px solid var(--line);z-index:5;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;max-width:150px;background:none;border:0;color:var(--muted);font-size:11px;padding:7px 2px;cursor:pointer}.tabs button span{display:block;font-size:19px;margin-bottom:3px}.tabs button.active{color:var(--green)}
+button,.btn{border:0;border-radius:11px;padding:12px 14px;background:var(--green);color:#071a16;font-weight:750;font-size:14px;cursor:pointer}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.danger{background:#48252c;color:#ffd9dc}
+input,select{width:100%;background:#0c1625;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font-size:15px;margin:5px 0 12px;outline:none}
+label{font-size:12px;color:var(--muted)}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.result{background:#102b29;border:1px solid #246653;padding:14px;border-radius:13px;margin-top:10px}.result strong{font-size:24px;color:var(--green)}
+.hidden{display:none!important}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.itemtop{display:flex;justify-content:space-between;gap:8px}.pill{font-size:10px;padding:4px 8px;border-radius:30px;background:#20334b;color:#bcd3ee}
+.barrow{display:grid;grid-template-columns:44px 1fr 35px;align-items:center;gap:8px;margin:9px 0;font-size:12px;color:var(--muted)}.bar{height:10px;background:#26364d;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#35d39a,#6ea8fe);border-radius:20px}
+.mapbox{background:#0d1929;border:1px solid var(--line);border-radius:14px;padding:12px}.mapbox svg{width:100%;height:auto;display:block}.maplegend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted)}
+footer{text-align:center;color:#71839a;font-size:11px;padding:16px}
+@media(min-width:600px){main{padding-top:22px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">DP</div><div><h1>DiDi Profit Assistant</h1><p>Simulador educativo · Versión 1.0</p></div></div></header>
+<main>
+
+<div class="notice" style="border-color:#246653;background:#102b29;color:#c9f5e6">
+ <b>Modo ahorro de datos:</b> esta versión no carga mapas, anuncios, bibliotecas externas ni contenido de internet. Los cálculos y el historial funcionan localmente en el dispositivo. Los datos móviles usados por la aplicación son prácticamente cero después de descargar el archivo.
+</div>
+<div class="notice"><b>Modo simulado:</b> esta herramienta no se conecta a DiDi, no lee ofertas reales y no genera navegación. Usa datos ficticios o capturados manualmente para practicar cálculos y revisar estadísticas locales.</div>
+
+<section id="home">
+<div class="grid">
+ <div class="card metric"><small>Ganancia neta simulada</small><strong class="green" id="todayNet">$0.00</strong></div>
+ <div class="card metric"><small>Pedidos registrados</small><strong id="totalOrders">0</strong></div>
+ <div class="card metric"><small>Gasolina estimada</small><strong class="orange" id="todayFuel">$0.00</strong></div>
+ <div class="card metric"><small>Promedio neto / pedido</small><strong class="blue" id="avgNet">$0.00</strong></div>
+</div>
+<div class="card"><h2>Registrar pedido de prueba</h2>
+ <div class="row"><div><label>Pago ofrecido (MXN)</label><input id="pay" type="number" min="0" step=".01" placeholder="Ej. 85"></div><div><label>Distancia total (km)</label><input id="km" type="number" min="0" step=".1" placeholder="Ej. 12"></div></div>
+ <div class="row"><div><label>Tiempo estimado (min)</label><input id="mins" type="number" min="1" step="1" placeholder="Ej. 35"></div><div><label>Zona (ficticia)</label><select id="zone"><option>Centro</option><option>Norte</option><option>Sur</option><option>Oriente</option><option>Poniente</option></select></div></div>
+ <div class="row"><div><label>Día</label><select id="day"><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option></select></div><div><label>Hora</label><select id="hour"></select></div></div>
+ <div class="result"><div class="muted" style="font-size:12px">Costo de gasolina estimado</div><strong id="fuelCost">$0.00</strong><div class="muted" style="font-size:12px;margin-top:8px">Ganancia después de gasolina</div><strong id="netPreview">$0.00</strong><div class="muted" id="perKm" style="font-size:12px;margin-top:5px">$0.00 netos por km</div>
+ <div id="verdict" style="margin-top:12px;padding:12px;border-radius:11px;background:#26364d;border:1px solid #40536c">
+  <b id="verdictTitle">Ingresa los datos para evaluar</b>
+  <div id="verdictText" class="muted" style="font-size:12px;margin-top:5px">Se comparará la ganancia neta con el costo de gasolina.</div>
+ </div>
+ <div id="verdictDetails" class="muted" style="font-size:12px;margin-top:8px"></div>
+ </div>
+ <button style="width:100%;margin-top:12px" id="saveOrder">Guardar pedido de prueba</button>
+</div>
+<div class="card"><h2>Parámetros del vehículo</h2><div class="row"><div><label>Rendimiento (km/L)</label><input id="eff" type="number" value="13" min=".1" step=".1"></div><div><label>Gasolina (MXN/L)</label><input id="gas" type="number" value="24" min="0" step=".01"></div></div><div class="muted" style="font-size:12px">Costo estimado: <b id="costKm">$1.85 por km</b>. Solo considera gasolina; no incluye mantenimiento, llantas, depreciación ni otros gastos.</div></div>
+</section>
+
+<section id="history" class="hidden">
+<div class="card"><h2>Historial de pedidos simulados</h2><div id="historyList" class="muted">Todavía no hay pedidos guardados.</div><button class="secondary" id="export" style="width:100%;margin-top:12px">Exportar historial CSV</button></div>
+</section>
+
+<section id="stats" class="hidden">
+<div class="grid"><div class="card metric"><small>Ganancia neta acumulada</small><strong class="green" id="allNet">$0.00</strong></div><div class="card metric"><small>Distancia acumulada</small><strong id="allKm">0 km</strong></div></div>
+<div class="card"><h2>Pedidos por hora</h2><div id="hourChart"></div></div>
+<div class="card"><h2>Pedidos por día</h2><div id="dayChart"></div></div>
+<div class="card"><h2>Zonas registradas</h2><div id="zoneChart"></div><p class="muted" style="font-size:11px">Las tendencias solo serán útiles cuando registres suficientes datos. Los resultados no predicen la demanda real.</p></div>
+</section>
+
+<section id="multi" class="hidden">
+<div class="card"><h2>Simulador de pedidos múltiples</h2><p class="muted" style="font-size:13px">Prueba cómo cambia el costo total al combinar varios trayectos ficticios. No representa direcciones ni rutas reales.</p>
+ <div class="row"><div><label>Pago total (MXN)</label><input id="multiPay" type="number" value="160" min="0"></div><div><label>Distancia combinada (km)</label><input id="multiKm" type="number" value="22" min="0" step=".1"></div></div>
+ <button id="calcMulti" style="width:100%">Calcular simulación</button>
+ <div class="result"><div class="muted" style="font-size:12px">Costo de gasolina</div><strong id="multiFuel">$0.00</strong><div class="muted" style="font-size:12px;margin-top:8px">Neto combinado</div><strong id="multiNet">$0.00</strong></div>
+ <h3 style="margin-top:18px">Esquema conceptual de paradas</h3>
+ <div class="mapbox"><svg viewBox="0 0 320 175" role="img" aria-label="Esquema ficticio de cuatro puntos conectados"><path d="M28 130 Q90 18 155 80 T290 35" fill="none" stroke="#6ea8fe" stroke-width="4" stroke-dasharray="7 5"/><path d="M28 130 L155 80 L290 35" fill="none" stroke="#35d39a" stroke-width="2"/><circle cx="28" cy="130" r="12" fill="#35d39a"/><circle cx="155" cy="80" r="12" fill="#ffbd69"/><circle cx="290" cy="35" r="12" fill="#6ea8fe"/><g fill="#071321" font-size="11" font-weight="bold" text-anchor="middle"><text x="28" y="134">A</text><text x="155" y="84">B</text><text x="290" y="39">C</text></g><g fill="#dbe7f5" font-size="10"><text x="13" y="157">Inicio</text><text x="132" y="105">Parada 1</text><text x="265" y="61">Parada 2</text></g></svg><div class="maplegend"><span>● A: inicio ficticio</span><span>● B: parada 1</span><span>● C: parada 2</span></div></div>
+</div>
+</section>
+<footer>Sin conexión a internet: cálculos e historial locales. Los datos se guardan en este navegador y dispositivo. Configura la aplicación antes de salir y no la manipules mientras conduces; detente en un lugar seguro para consultarla.</footer>
+</main>
+<nav class="tabs"><button class="active" data-tab="home"><span>⌂</span>Inicio</button><button data-tab="multi"><span>⌁</span>Pedidos múltiples</button><button data-tab="history"><span>▤</span>Historial</button><button data-tab="stats"><span>▥</span>Estadísticas</button></nav>
+<script>
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n)||0);
+let orders=[];try{orders=JSON.parse(localStorage.getItem('dpa_orders')||'[]')}catch(e){orders=[]}
+for(let h=0;h<24;h++){let o=document.createElement('option');o.value=h;o.textContent=String(h).padStart(2,'0')+':00';$('hour').append(o)}
+function params(){return {eff:Math.max(.1,Number($('eff').value)||13),gas:Math.max(0,Number($('gas').value)||24)}}
+function cost(km){let p=params();return km/p.eff*p.gas}
+function preview(){
+ let pay=Number($('pay').value)||0,km=Number($('km').value)||0,mins=Number($('mins').value)||0,c=cost(km),net=pay-c;
+ $('fuelCost').textContent=money(c);$('netPreview').textContent=money(net);
+ $('perKm').textContent=(km>0?money(net/km):money(0))+' netos por km';
+ $('costKm').textContent=money(params().gas/params().eff)+' por km';
+ let valid=pay>0&&km>0&&mins>0,ok=valid&&net>c*.5;
+ $('verdict').style.background=valid?(ok?'#102b29':'#39252b'):'#26364d';
+ $('verdict').style.borderColor=valid?(ok?'#246653':'#75404a'):'#40536c';
+ $('verdictTitle').textContent=!valid?'Ingresa pago, distancia y tiempo':(ok?'FACTIBLE SEGÚN EL CRITERIO':'NO FACTIBLE SEGÚN EL CRITERIO');
+ $('verdictTitle').style.color=valid?(ok?'#35d39a':'#ff9999'):'#edf3fb';
+ $('verdictText').textContent=!valid?'Se requiere completar los tres datos para emitir una recomendación.':(ok?'La ganancia neta supera el 50% del costo de gasolina.':'La ganancia neta no supera el 50% del costo de gasolina.');
+ let hourly=mins>0?net/(mins/60):0,required=c*1.5;
+ $('verdictDetails').textContent=valid?('Pago mínimo para cumplir el criterio: '+money(required)+'. Ganancia neta estimada: '+money(net)+'. Ganancia neta estimada por hora: '+money(hourly)+'.'):''; 
+}
+['pay','km','mins','eff','gas'].forEach(id=>$(id).addEventListener('input',preview));
+function persist(){localStorage.setItem('dpa_orders',JSON.stringify(orders));render()}
+$('saveOrder').onclick=()=>{let pay=Number($('pay').value),km=Number($('km').value),mins=Number($('mins').value);if(!(pay>=0&&km>0&&mins>0)){alert('Ingresa pago, distancia y tiempo válidos.');return}let c=cost(km);orders.unshift({id:Date.now(),pay,km,mins,zone:$('zone').value,day:$('day').value,hour:Number($('hour').value),fuel:c,net:pay-c,date:new Date().toISOString()});persist();$('pay').value='';$('km').value='';$('mins').value='';preview();alert('Pedido de prueba guardado.')}
+function render(){let net=orders.reduce((a,o)=>a+o.net,0),fuel=orders.reduce((a,o)=>a+o.fuel,0),km=orders.reduce((a,o)=>a+o.km,0);$('todayNet').textContent=money(net);$('todayFuel').textContent=money(fuel);$('totalOrders').textContent=orders.length;$('avgNet').textContent=money(orders.length?net/orders.length:0);$('allNet').textContent=money(net);$('allKm').textContent=km.toFixed(1)+' km';
+$('historyList').innerHTML=orders.length?orders.map(o=>`<div class="item"><div class="itemtop"><b>${o.zone} · ${o.day} ${String(o.hour).padStart(2,'0')}:00</b><span class="pill">${o.km} km</span></div><div class="muted" style="font-size:12px;margin-top:5px">Pago ${money(o.pay)} − gasolina ${money(o.fuel)} · ${o.mins} min</div><b class="${o.net>=0?'green':'orange'}">${money(o.net)} netos</b></div>`).join(''):'Todavía no hay pedidos guardados.';
+chart('hourChart',Array.from({length:24},(_,h)=>[String(h).padStart(2,'0'),orders.filter(o=>o.hour===h).length]));chart('dayChart',['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].map(d=>[d.slice(0,3),orders.filter(o=>o.day===d).length]));chart('zoneChart',['Centro','Norte','Sur','Oriente','Poniente'].map(z=>[z,orders.filter(o=>o.zone===z).length]));}
+function chart(id,data){let max=Math.max(1,...data.map(x=>x[1]));$(id).innerHTML=data.map(([n,v])=>`<div class="barrow"><span>${n}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><b>${v}</b></div>`).join('')}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));['home','multi','history','stats'].forEach(s=>$(s).classList.toggle('hidden',s!==b.dataset.tab));if(b.dataset.tab==='stats')render()});
+$('calcMulti').onclick=()=>{let p=Number($('multiPay').value)||0,k=Number($('multiKm').value)||0,c=cost(k);$('multiFuel').textContent=money(c);$('multiNet').textContent=money(p-c)};
+$('export').onclick=()=>{let rows=[['Pago','Km','Minutos','Zona','Dia','Hora','Gasolina','Neto'],...orders.map(o=>[o.pay,o.km,o.mins,o.zone,o.day,o.hour,o.fuel.toFixed(2),o.net.toFixed(2)])];let csv=rows.map(r=>r.join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='historial_simulado_dpa.csv';a.click();URL.revokeObjectURL(a.href)};
+render();preview();$('calcMulti').click();
+</script>
+</body></html>
